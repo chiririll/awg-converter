@@ -10,12 +10,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "@noble/curves": "latest",
     "@vitejs/plugin-react": "latest",
+    "lucide-react": "^1.93.0",
     "pako": "latest",
+    "qrcode.react": "^4.2.0",
     "react": "latest",
     "react-dom": "latest",
-    "vite": "latest"
+    "vite": "^8.4.4"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

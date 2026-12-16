@@ -8,7 +8,10 @@ export function nativeConfigFromPayload(json: AmneziaConfig): Pick<DecodeResult,
   if (!match) throw new Error('The decoded JSON does not contain a WireGuard or AWG container.');
 
   const { protocol, protocolConfig, container } = match;
-  const lastConfig = parseLastConfig(protocolConfig.last_config) ?? {};
+  const lastConfig = parseLastConfig(protocolConfig.last_config);
+  if (!lastConfig || !Object.keys(lastConfig).length) {
+    throw new Error('This profile does not include an AWG or WireGuard client config to export.');
+  }
   const embeddedConfig = lastConfig.config;
   const config = typeof embeddedConfig === 'string' && embeddedConfig.trim()
     ? normalizeConfig(resolveConfigDnsPlaceholders(embeddedConfig, dnsFromRoot(json)))

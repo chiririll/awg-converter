@@ -1,3 +1,29 @@
-@import "./styles/theme.css";
-@import "./styles/controls.css";
-@import "./styles/workspace.css";
+body {
+  min-width: 280px;
+  background: radial-gradient(ellipse at top center, var(--mantine-color-teal-light), transparent 38rem), var(--mantine-color-body);
+}
+
+.studio { max-width: 1320px; margin: 0 auto; padding: 24px clamp(14px, 4vw, 56px); }
+.studio-header { padding-bottom: 16px; border-bottom: 1px solid var(--mantine-color-default-border); }
+.hero { max-width: 670px; margin: clamp(32px, 6vw, 74px) 0 clamp(24px, 4vw, 40px); }
+.hero h1 { margin: 10px 0; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.05em; }
+.hero .mantine-Badge-section { display: grid; place-items: center; }
+.studio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.step, .advanced { box-shadow: var(--mantine-shadow-xs); }
+.step { height: 100%; min-width: 0; }
+.studio-footer { margin: 26px 0 12px; }
+.config-text textarea { font-family: var(--mantine-font-family-monospace); overflow-wrap: anywhere; resize: vertical; }
+.drop-input[data-dragging] textarea { outline: 2px solid var(--mantine-primary-color-filled); }
+.file-name, .profile-name { min-width: 0; overflow-wrap: anywhere; }
+.advanced { grid-column: 1 / -1; }
+.advanced summary { cursor: pointer; font-weight: 600; }
+.advanced summary:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 4px; }
+.scan-code { display: block; width: min(100%, 320px); height: auto; }
+
+@media (max-width: 1000px) {
+  .studio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .studio-grid { grid-template-columns: minmax(0, 1fr); }
+}
