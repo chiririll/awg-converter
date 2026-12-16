@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActionIcon, Alert, Badge, Button, Code, FileButton, Group, Menu, Modal, Paper, Select,
   Stack, Text, Textarea, TextInput, ThemeIcon, Title, useMantineColorScheme,
@@ -7,7 +7,7 @@ import { ArrowDownToLine, ArrowLeft, ArrowRight, Clipboard, FileCode2, FileUp, L
 import { QRCodeSVG } from 'qrcode.react';
 import { convertInput, errorMessage, inputFormats, type SourceResult } from './converter/conversion';
 import { countryEmoji, editPresentation, isFullAccess, isSubscription, profileName } from './converter/conversion/presentation';
-import { amneziaQrFrames } from './converter/conversion/qr';
+import { amneziaQrFrames, amneziaSingleQr } from './converter/conversion/qr';
 import { encodeVpnLinkPayload, nativeConfigFromPayload, type AmneziaConfig } from './lib/awg-vpn';
 import { PayloadEditor } from './converter/payload-editor/PayloadEditor';
 import { usePayloadEditor } from './converter/payload-editor/usePayloadEditor';
@@ -57,10 +57,13 @@ function Step({ number, title, icon, children }: { number: string; title: string
 
 function QrModal({ link, onClose }: { link: string; onClose: () => void }) {
   const [index, setIndex] = useState(0);
+  const [useSeries, setUseSeries] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
-  let frames: string[] = [];
-  let error = '';
-  try { frames = amneziaQrFrames(link); } catch (cause) { error = errorMessage(cause, 'Unable to generate a QR code.'); }
+  const { single, series, error } = useMemo(() => {
+    try { return { single: amneziaSingleQr(link), series: amneziaQrFrames(link) }; }
+    catch (cause) { return { series: [], error: errorMessage(cause, 'Unable to generate a QR code.') }; }
+  }, [link]);
+  const frames = single && !useSeries ? [single] : series;
 
   return <Modal opened onClose={onClose} title="Scan in AmneziaVPN" centered>
     {error ? <Alert color="red" role="alert">{error}</Alert> : <Stack align="center">
@@ -71,9 +74,14 @@ function QrModal({ link, onClose }: { link: string; onClose: () => void }) {
         <Text size="sm" aria-live="polite">{index + 1} of {frames.length}</Text>
         <ActionIcon variant="default" aria-label="Next QR code" disabled={index === frames.length - 1} onClick={() => setIndex(index + 1)}><ArrowRight size={18} /></ActionIcon>
       </Group>}
-      <Button variant="default" leftSection={<ArrowDownToLine size={16} />} onClick={() => {
-        if (svg.current) download(new XMLSerializer().serializeToString(svg.current), `amnezia-qr-${index + 1}.svg`, 'image/svg+xml');
-      }}>Download code</Button>
+      <Group justify="center">
+        <Button variant="default" leftSection={<ArrowDownToLine size={16} />} onClick={() => {
+          if (svg.current) download(new XMLSerializer().serializeToString(svg.current), `amnezia-qr-${index + 1}.svg`, 'image/svg+xml');
+        }}>Download code</Button>
+        {single && series.length > 1 && <Button variant="subtle" onClick={() => { setIndex(0); setUseSeries(!useSeries); }}>
+          {useSeries ? 'Use one code' : `Split into ${series.length} codes`}
+        </Button>}
+      </Group>
     </Stack>}
   </Modal>;
 }

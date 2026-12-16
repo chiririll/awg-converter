@@ -6,7 +6,7 @@ A browser-only editor for AmneziaVPN profiles. Configs are not uploaded; pasted 
 
 1. Paste or open a `vpn://` link, Base64-wrapped AWG/WireGuard config, native `.conf`, or Amnezia JSON payload. Select **Load profile** for pasted input, or use **Try example** to start with sample data.
 2. Edit the **Profile name**. An optional flag emoji is added to the name without changing the tunnel settings. **Advanced · Embedded JSON** exposes the complete payload and nested `last_config` fields.
-3. Copy or download the new **Amnezia link**, or use **QR code** and scan every frame with AmneziaVPN’s scanner. For supported AWG/WireGuard profiles, switch to **Native .conf** to copy or download the original or reconstructed tunnel config.
+3. Copy or download the new **Amnezia link**, or use **QR code** and scan it with AmneziaVPN’s scanner. The editor uses one QR code when the compressed payload fits. Over the size limit, or if you choose to split a dense QR, scan every frame without closing the scanner. For supported AWG/WireGuard profiles, switch to **Native .conf** to copy or download the original or reconstructed tunnel config.
 
 Full-access exports retain their admin credentials; treat them as secrets.
 

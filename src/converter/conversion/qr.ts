@@ -1,5 +1,11 @@
 import { base64UrlToBytes, bytesToBase64Url, cleanVpnLink } from '../../lib/awg-vpn/base64.ts';
 
+export function amneziaSingleQr(link: string): string | undefined {
+  const payload = cleanVpnLink(link).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  // Amnezia's scanner accepts raw Base64URL. A version 40-L QR holds 2,953 byte-mode characters.
+  return payload.length <= 2953 && /^[\w-]+$/.test(payload) ? payload : undefined;
+}
+
 // Matches Amnezia's QDataStream layout: magic, total, index, length-prefixed QByteArray.
 export function amneziaQrFrames(link: string): string[] {
   const bytes = base64UrlToBytes(cleanVpnLink(link));

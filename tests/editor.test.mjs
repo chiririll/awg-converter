@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QRCodeSVG } from 'qrcode.react';
 import { inputFormats } from '../src/converter/conversion/index.ts';
 import { editPresentation, isSubscription, profileName } from '../src/converter/conversion/presentation.ts';
-import { amneziaQrFrames } from '../src/converter/conversion/qr.ts';
-import { encodeVpnLink, encodeVpnLinkPayload, nativeConfigFromPayload } from '../src/lib/awg-vpn/index.ts';
+import { amneziaQrFrames, amneziaSingleQr } from '../src/converter/conversion/qr.ts';
+import { decodeVpnLinkPayload, encodeVpnLink, encodeVpnLinkPayload, nativeConfigFromPayload } from '../src/lib/awg-vpn/index.ts';
 
 const source = encodeVpnLink(inputFormats.config.example());
 
@@ -28,6 +28,24 @@ test('renaming an existing subscription leaves its gateway metadata untouched', 
   assert.equal(isSubscription(edited), true);
   assert.equal(profileName(edited), '🇩🇪 Renamed');
   assert.deepEqual(edited, { ...json, name: '🇩🇪 Renamed' });
+});
+
+test('single QR stores the same compressed link body without a URL prefix or QR wrapper', () => {
+  const payload = amneziaSingleQr(source.link);
+  assert.equal(payload, source.link.slice(6));
+  assert.deepEqual(decodeVpnLinkPayload(payload).json, source.json);
+  const padded = Buffer.from(payload, 'base64url').toString('base64');
+  assert.equal(amneziaSingleQr(`vpn://${padded}`), payload);
+});
+
+test('single QR renders near the byte-mode limit and falls back above it', () => {
+  const nearLimit = Buffer.alloc(2214, 0xff).toString('base64url');
+  const payload = amneziaSingleQr(`vpn://${nearLimit}`);
+  assert.equal(payload, nearLimit);
+  assert.match(renderToStaticMarkup(createElement(QRCodeSVG, { value: payload, level: 'L' })), /<svg[^>]+viewBox=/);
+  const tooLarge = `vpn://${Buffer.alloc(2215, 0xff).toString('base64url')}`;
+  assert.equal(amneziaSingleQr(tooLarge), undefined);
+  assert.equal(amneziaQrFrames(tooLarge).length, 3);
 });
 
 test('QR frames carry Amnezia magic, zero-based indices, byte lengths, and the original compressed bytes', () => {
